@@ -166,8 +166,6 @@ Usar datos ficticios y ejecutar cada mensaje como un caso independiente.
 | ¿Qué tiempo va a hacer mañana? | `FUERA_ALCANCE` | No |
 | Hola | `ACLARAR` | No |
 
-Revisar la respuesta del chat, la salida de **Resultado y auditoría**, las llamadas a herramientas en el panel del agente y la recepción del correo. Los resultados de la tabla son criterios de aceptación; este README no acredita su ejecución.
-
 ### Publicación en GitHub
 
 El JSON actual contiene referencias a credenciales y a una planilla de la instancia de origen. Antes de publicar una copia, quitar esas referencias y los identificadores propios de la instancia, y revisar los datos de prueba. Las credenciales deben vincularse desde n8n; no se deben incluir claves, tokens ni datos reales del personal en el repositorio.
