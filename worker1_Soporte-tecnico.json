@@ -1,0 +1,245 @@
+{
+  "name": "SoporteBot Tecnosur · M2 · Soporte técnico",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "codigo"
+            }
+          ]
+        }
+      },
+      "name": "Entrada del Manager",
+      "id": "bc5cdf90-1671-45bb-b766-fc899e9d60e2",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nBHlBxKlmVRxeKK_peNYbIDICUGZ1_tno8X02HRNqXc",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Procedimientos",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "codigo",
+              "lookupValue": "={{ $json.codigo }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "name": "Buscar procedimiento",
+      "id": "b4e17b61-c8bc-43ce-aedd-a130f2c96a95",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -496,
+        128
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zw6REQZD5EVmvoRS",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cbf40776-0a61-4226-8f1c-30d7529748ab",
+                    "leftValue": "={{ $json.codigo === $('Entrada del Manager').first().json.codigo && !!$json.orientacion?.trim() ? 'OK' : '' }}",
+                    "rightValue": "OK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "OK"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "name": "Verificar fila",
+      "id": "62377a5f-6fa0-4504-8e08-f8f1f1e75052",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -256,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de6897c2-7539-4bf9-af2f-a2aed81f0115",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "ca089d09-e745-4802-89c7-fac25b887bd6",
+              "name": "accion",
+              "value": "RESPONDER",
+              "type": "string"
+            },
+            {
+              "id": "10b9a4f1-565d-4fa8-8cee-6a4af5424746",
+              "name": "respuesta",
+              "value": "={{ $json.codigo + ' · ' + $json.orientacion }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Orientación documentada",
+      "id": "d0d66e26-05ea-490c-bd2f-c6076a01ea3c",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5086f7f-940f-4312-8480-14173a21fee4",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "3d0972a3-e6b1-4af8-9955-1c1b3f1481f1",
+              "name": "accion",
+              "value": "DERIVAR",
+              "type": "string"
+            },
+            {
+              "id": "06365ea0-4a88-4ef9-be51-d0eb82dbe9b8",
+              "name": "respuesta",
+              "value": "No pude completar la consulta. Contactá a la mesa de ayuda de Tecnosur por el canal interno.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Contingencia",
+      "id": "de791b94-fd35-4dfe-ba26-651dcb751937",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Entrada del Manager": {
+      "main": [
+        [
+          {
+            "node": "Buscar procedimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar procedimiento": {
+      "main": [
+        [
+          {
+            "node": "Verificar fila",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contingencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar fila": {
+      "main": [
+        [
+          {
+            "node": "Orientación documentada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contingencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 60,
+    "availableInMCP": false
+  },
+  "versionId": "a7af1e9d-3536-40fc-bb3b-b4ccc5a42bd6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9"
+  },
+  "nodeGroups": [],
+  "id": "prOjCRk02yynDFkC",
+  "tags": []
+}
